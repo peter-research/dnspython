@@ -135,6 +135,15 @@ Königsgäßchen. 3600 IN NS Königsgäßchen.
 
 
 class MessageTestCase(unittest.TestCase):
+    def test_CH_A_response_round_trip_with_compressed_rdata_name(self):
+        query = dns.message.make_query("a.foo.", "A", "CH")
+        message = dns.message.make_response(query)
+        message.answer.append(
+            dns.rrset.from_text("a.foo.", 60, "CH", "A", "a.foo. 123")
+        )
+        parsed = dns.message.from_wire(message.to_wire())
+        self.assertEqual(parsed.answer, message.answer)
+
     def test_class(self):
         m = dns.message.from_text(query_text)
         self.assertTrue(isinstance(m, dns.message.QueryMessage))
