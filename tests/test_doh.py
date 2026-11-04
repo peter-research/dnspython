@@ -17,6 +17,7 @@
 import random
 import socket
 import unittest
+from unittest.mock import patch
 
 import dns.exception
 
@@ -258,6 +259,18 @@ class DNSOverHTTP3TestCase(unittest.TestCase):
                 http_version=dns.query.HTTPVersion.H3,
             )
             self.assertTrue(q.is_response(r))
+
+
+class DNSOverHTTPSFallbackTests(unittest.TestCase):
+    def test_http2_unavailable_explains_client_session_mismatch(self):
+        q = dns.message.make_query("example.com.", dns.rdatatype.A)
+        with patch("dns.query.have_doh", False):
+            with self.assertRaisesRegex(ValueError, "HTTP/2 support is unavailable"):
+                dns.query.https(
+                    q,
+                    "https://1.1.1.1/dns-query",
+                    session=object(),
+                )
 
 
 if __name__ == "__main__":

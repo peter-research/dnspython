@@ -530,6 +530,12 @@ def https(
             answers = resolver.resolve_name(parsed.hostname, family)  # pyright: ignore
             bootstrap_address = random.choice(list(answers.addresses()))
         if session and not isinstance(session, dns.quic.SyncQuicConnection):
+            if http_version == HTTPVersion.DEFAULT and not have_doh:
+                raise ValueError(
+                    "HTTP/2 support is unavailable; install 'httpx2[http2]' "
+                    "or 'h2' to use an httpx2.Client session, or pass a "
+                    "dns.quic.SyncQuicConnection for HTTP/3."
+                )
             raise ValueError("session parameter must be a dns.quic.SyncQuicConnection.")
         return _http3(
             q,
