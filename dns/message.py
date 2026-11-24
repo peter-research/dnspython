@@ -943,6 +943,7 @@ class Message:
         if edns < 0:
             self.opt = None
             self.request_payload = 0
+            self.pad = 0
         else:
             # make sure the EDNS version in ednsflags agrees with edns
             ednsflags &= 0xFF00FFFF

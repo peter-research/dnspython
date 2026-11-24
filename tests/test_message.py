@@ -1024,6 +1024,16 @@ www.dnspython.org. 300 IN A 1.2.3.4
         q2 = dns.message.from_wire(w)
         self.assertEqual(q, q2)
 
+    def test_disabling_edns_clears_padding(self):
+        q = dns.message.make_query("www.example", "a", use_edns=0, pad=128)
+        self.assertEqual(q.pad, 128)
+
+        q.use_edns(False)
+        self.assertEqual(q.pad, 0)
+
+        q.use_edns(0)
+        self.assertEqual(q.pad, 0)
+
     def test_padding_with_tsig_and_option(self):
         keyring = dns.tsigkeyring.from_text({"keyname.": "NjHwPsMKjdN++dOfE5iAiQ=="})
         options = [dns.edns.ECSOption("1.2.3.0", 24)]
