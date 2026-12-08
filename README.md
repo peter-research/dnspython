@@ -81,6 +81,9 @@ instead of the default registry scanning method, run
 If you want to try the experimental DNS-over-QUIC code, run
 `pip install dnspython[doq]`.
 
+If you want to use JSON Web Key (JWK) serialization, run
+`pip install dnspython[jwk]`.
+
 Note that you can install any combination of the above, e.g.:
 `pip install dnspython[doh,dnssec,idna]`
 

@@ -6,7 +6,7 @@ Installation
 Requirements
 ------------
 
-Python 3.7 or newer.
+Python 3.11 or newer.
 
 Installation
 ------------
@@ -18,25 +18,19 @@ The next easiest option is to use ``pip``::
 
         pip install dnspython
 
-If ``pip`` is not available, you can download the latest zip file from
-`PyPI <https://pypi.python.org/pypi/dnspython/>`_, unzip it.
+To install from a source distribution, download and unpack it from
+`PyPI <https://pypi.org/project/dnspython/>`_. From the unpacked source
+directory, run::
 
-On a UNIX-like system, you then run::
+        python -m pip install .
 
-        sudo python setup.py install
-
-while on a Windows system you would run::
-
-        python setup.py install
-
-Finally, you have the option of cloning the dnspython source from github
-and building it::
+You can also install directly from the dnspython source repository::
 
         git clone https://github.com/rthalley/dnspython.git
+        cd dnspython
+        python -m pip install .
 
-And then run ``setup.py`` as above.
-
-Please be aware that the master branch of dnspython on github is under
+Please be aware that the main branch of dnspython on github is under
 active development and may not always be stable.
 
 
