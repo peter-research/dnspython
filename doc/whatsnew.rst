@@ -6,6 +6,9 @@ What's New in dnspython
 2.10.0 (in development)
 -----------------------
 
+* ``dns.dnssec.dnskey_rdataset_to_cdnskey_rdataset()`` now returns a CDNSKEY
+  rdataset, as documented.
+
 * The NSEC record ``dns.dnssec.sign_zone()`` creates at a delegation no longer
   lists the types of glue records, as RFC 4035 section 2.3 requires.
 

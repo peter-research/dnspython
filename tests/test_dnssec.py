@@ -1802,11 +1802,15 @@ class DNSSECMakeDNSKEYTestCase(unittest.TestCase):
         cdnskey_rdataset = dns.dnssec.dnskey_rdataset_to_cdnskey_rdataset(
             dnskey_rdataset
         )
+        self.assertEqual(cdnskey_rdataset.rdtype, dns.rdatatype.CDNSKEY)
         self.assertEqual(len(dnskey_rdataset), len(cdnskey_rdataset))
         for d, c in zip(dnskey_rdataset, cdnskey_rdataset):
             self.assertTrue(isinstance(d, dns.rdtypes.ANY.DNSKEY.DNSKEY))
             self.assertTrue(isinstance(c, dns.rdtypes.ANY.CDNSKEY.CDNSKEY))
-            self.assertEqual(d, c)
+            self.assertEqual(d.flags, c.flags)
+            self.assertEqual(d.protocol, c.protocol)
+            self.assertEqual(d.algorithm, c.algorithm)
+            self.assertEqual(d.key, c.key)
 
     # XXXRTH This test is fine but is noticably slow, so I have commented it out for
     # now
