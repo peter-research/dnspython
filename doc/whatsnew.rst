@@ -53,6 +53,9 @@ What's New in dnspython
 * DDR processing now ignores an SVCB record which declares a mandatory
   parameter key it does not honor, as RFC 9462 section 3 requires.
 
+* ``try_ddr()`` now shares its remaining lifetime across designated resolver
+  checks, and the synchronous TLS handshake is included in that lifetime.
+
 * ``dns.rdataset.Rdataset.processing_order()`` is no longer quadratic
   for the weighted types, SRV and URI.
 

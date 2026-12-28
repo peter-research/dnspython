@@ -198,6 +198,58 @@ def test_ddr_check_certificate_ipv4():
     assert not _ddr_check_certificate("2001:4860:4860::8888", "8.8.8.8")
 
 
+def test_get_nameservers_sync_shares_lifetime(monkeypatch):
+    infos = [types.SimpleNamespace(nameservers=[object()]) for _ in range(3)]
+    timeouts = []
+
+    def check(info, timeout):
+        timeouts.append(timeout)
+        time.sleep(min(timeout, 0.03))
+        return True
+
+    monkeypatch.setattr(dns._ddr, "_extract_nameservers_from_svcb", lambda answer: infos)
+    for info in infos:
+        info.ddr_tls_check_sync = lambda timeout, info=info: check(info, timeout)
+
+    started = time.monotonic()
+    result = dns._ddr._get_nameservers_sync(object(), 0.05)
+    elapsed = time.monotonic() - started
+
+    assert len(timeouts) == 2
+    assert timeouts[1] < timeouts[0]
+    assert len(result) == 2
+    assert elapsed < 0.08
+
+
+def test_get_nameservers_async_shares_lifetime(monkeypatch):
+    infos = [types.SimpleNamespace(nameservers=[object()]) for _ in range(3)]
+    timeouts = []
+
+    async def check(info, timeout):
+        timeouts.append(timeout)
+        await asyncio.sleep(min(timeout, 0.03))
+        return True
+
+    monkeypatch.setattr(dns._ddr, "_extract_nameservers_from_svcb", lambda answer: infos)
+    for info in infos:
+        async def tls_check(timeout, info=info):
+            return await check(info, timeout)
+
+        info.ddr_tls_check_async = tls_check
+
+    async def run():
+        started = time.monotonic()
+        result = await dns._ddr._get_nameservers_async(object(), 0.05)
+        return result, time.monotonic() - started
+
+    result, elapsed = asyncio.run(run())
+
+    assert len(timeouts) == 2
+    assert timeouts[1] < timeouts[0]
+    assert len(result) == 2
+    assert elapsed < 0.08
+
+
 @pytest.mark.skipif(
     not tests.util.is_internet_reachable(), reason="Internet not reachable"
 )

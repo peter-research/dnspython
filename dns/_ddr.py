@@ -102,8 +102,11 @@ class _SVCBInfo:
         ctx = self.make_tls_context()
         expiration = time.time() + lifetime
         with socket.create_connection(
-            (self.bootstrap_address, self.port), lifetime
+            (self.bootstrap_address, self.port), dns.query._remaining(expiration)
         ) as s:
+            # wrap_socket() performs the handshake by default.  Set the
+            # remaining deadline before wrapping so the handshake is bounded too.
+            s.settimeout(dns.query._remaining(expiration))
             with ctx.wrap_socket(s, server_hostname=self.hostname) as ts:
                 ts.settimeout(dns.query._remaining(expiration))
                 ts.do_handshake()
@@ -203,9 +206,13 @@ def _get_nameservers_sync(answer, lifetime):
     answer."""
     nameservers = []
     infos = _extract_nameservers_from_svcb(answer)
+    expiration = time.time() + lifetime
     for info in infos:
+        timeout = expiration - time.time()
+        if timeout <= 0:
+            break
         try:
-            if info.ddr_tls_check_sync(lifetime):
+            if info.ddr_tls_check_sync(timeout):
                 nameservers.extend(info.nameservers)
         except Exception:
             pass
@@ -217,9 +224,13 @@ async def _get_nameservers_async(answer, lifetime):
     answer."""
     nameservers = []
     infos = _extract_nameservers_from_svcb(answer)
+    expiration = time.time() + lifetime
     for info in infos:
+        timeout = expiration - time.time()
+        if timeout <= 0:
+            break
         try:
-            if await info.ddr_tls_check_async(lifetime):
+            if await info.ddr_tls_check_async(timeout):
                 nameservers.extend(info.nameservers)
         except Exception:
             pass
